@@ -1,4 +1,5 @@
 using epita_movie_catalog_20260120.Data;
+using epita_movie_catalog_20260120.Models;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,21 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseInMemoryDatabase("MovieDb"));
 
 var app = builder.Build();
+
+// Seed sample data
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (!db.Movies.Any())
+    {
+        db.Movies.AddRange(
+            new Movie { Title = "The Matrix", Genre = "Sci-Fi", Year = 1999, Rating = 8.7 },
+            new Movie { Title = "Inception", Genre = "Sci-Fi", Year = 2010, Rating = 8.8 },
+            new Movie { Title = "The Godfather", Genre = "Crime", Year = 1972, Rating = 9.2 }
+        );
+        db.SaveChanges();
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
